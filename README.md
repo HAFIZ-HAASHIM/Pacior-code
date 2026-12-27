@@ -1,244 +1,198 @@
-<p align="center">
-  <img src="assets/branding/pacior-logo.svg" width="120" height="120" alt="Pacior Code Logo" />
-</p>
+<div align="center">
 
-<h1 align="center">Pacior Code — Autonomous TrueForge Agent</h1>
+<img src="assets/branding/pacior-logo.svg" width="112" height="112" alt="Pacior Code Logo" />
 
-<p align="center">
-  <strong>Autonomous AI Coding Agent built on TrueFoundry's TrueForge Harness & Cline IDE Architecture</strong><br>
-  <em>IIT Bombay Forge-a-thon 2026 Submission</em>
-</p>
+# Pacior Code
 
-<p align="center">
-  <a href="#-declared-fork-point"><strong>Fork Point</strong></a> •
-  <a href="#-quick-start-from-a-clean-clone"><strong>Quick Start</strong></a> •
-  <a href="#-architecture-on-trueforge"><strong>Architecture</strong></a> •
-  <a href="#-model-configuration--zero-secrets-policy"><strong>Model Setup</strong></a> •
-  <a href="#-evaluation-scorecard"><strong>Scorecard</strong></a> •
-  <a href="#-team"><strong>Team</strong></a>
-</p>
+**Autonomous AI Coding Agent powered by TrueFoundry's TrueForge Harness & Cline IDE Architecture**
 
----
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-2563EB?style=for-the-badge)](./LICENSE)
+[![Node.js >= 22](https://img.shields.io/badge/Node.js-%E2%89%A522.0-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org)
+[![Bun >= 1.2](https://img.shields.io/badge/Bun-%E2%89%A51.2-FBF0DF?style=for-the-badge&logo=bun&logoColor=black)](https://bun.sh)
+[![Python >= 3.10](https://img.shields.io/badge/Python-%E2%89%A53.10-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org)
+[![TrueForge Runtime](https://img.shields.io/badge/TrueForge-v0.185.1-7C3AED?style=for-the-badge)](http://localhost:8790)
+[![MCP](https://img.shields.io/badge/MCP-Streamable_HTTP-0F172A?style=for-the-badge)](#architecture)
 
-## 📌 Executive Overview
+*IIT Bombay Forge-a-thon 2026 Submission — Built by Team Hackuna Matata*
 
-**Pacior Code** is an autonomous software engineering agent that integrates the **TrueForge Agent Runtime (`v0.185.1`)** with a rich VS Code extension IDE host. It completely decouples prompt reasoning, turn streaming, tool approvals, and context compaction to TrueForge, while exposing full editor capabilities through a streamable Model Context Protocol (MCP) server.
+[Overview](#overview) •
+[Capabilities](#core-capabilities) •
+[Architecture](#architecture) •
+[Quick Start](#quick-start) •
+[Configuration](#model-configuration--zero-secrets-policy) •
+[Scorecard](#evaluation-scorecard) •
+[Team](#team)
 
-### Key Capabilities:
-- 🧠 **TrueForge Native Agent Loop**: All model streaming, SSE events, and session turns run on TrueForge (`http://localhost:8790`).
-- 🛠️ **Full Editor MCP Server**: Exposes `read_files`, `editor`, `write_to_file`, `run_commands`, `list_files`, and `search_files` as standard MCP tools.
-- 🎯 **PACIOR Context Engine (Criterion B1)**: AST structural dependency graph slicing and IDF lexical ranking assembling compact context under strict token budgets.
-- 🗜️ **Automatic Context Compaction (Criterion B2)**: Calibrated at 18,000 tokens to keep prompt size lean and prevent token explosion (~200k–300k total tokens per task).
-- 🛡️ **Dynamic Resilient Model Shifting (Criterion B3 & Task C)**: Automatically detects 429 rate limits or provider failures, shifts to the next available model, preserves all workspace edits, and resumes without restarting from step 0.
-- 🔍 **Antigravity-Style Post-Task Diff Review (Criterion B4)**: Non-blocking autonomous execution with post-task in-editor hunk CodeLenses (`✓Accept | ✕Reject`) and a chat footer review summary.
+</div>
 
 ---
 
-## 🍴 Declared Fork Point
+## Overview
 
-Per hackathon submission rules, Pacior Code was developed as an integration on top of the open-source **Cline** monorepo:
+**Pacior Code** is an autonomous software engineering agent that pairs the **TrueForge Agent Runtime (`v0.185.1`)** with a rich **VS Code Extension IDE Host**. It delegates model streaming, turn management, tool approvals, and context compaction to TrueForge over Server-Sent Events (SSE), while exposing full IDE and filesystem capabilities through a local **Streamable HTTP Model Context Protocol (MCP)** server.
 
-* **Upstream Repository:** [`https://github.com/cline/cline`](https://github.com/cline/cline)
-* **Base Upstream Commit:** `5413dc180c10700ce2e26547ab75991360dd0486`  
-  *Message:* `docs(cli): point development setup to the pinned Bun version (#15544)`
-* **Active Working Branch:** `feat/trueforge-integration`
-* **Upstream License:** Apache 2.0 (strictly preserved in [`LICENSE`](./LICENSE))
-* **Zero Secrets Committed:** No API keys, credentials, or secrets exist in the repository (audited with `gitleaks` & regex scans; all keys are user-supplied via environment variables or TrueForge UI).
+Instead of interrupting developers on every single file edit, Pacior Code executes autonomously with AST-guided context assembly, resilient multi-model failover, and an intuitive **post-task hunk diff review** right inside VS Code.
 
 ---
 
-## 🚀 Quick Start from a Clean Clone
+## Core Capabilities
 
-You can evaluate Pacior Code on any clean machine (Windows, macOS, Linux) in minutes.
-
-### Prerequisites:
-- **Node.js**: `≥ 22.0.0` ([nodejs.org](https://nodejs.org))
-- **Bun**: `≥ 1.2.0` ([bun.sh](https://bun.sh))
-- **Python**: `≥ 3.10` (for pytest verification and AST analysis)
-- **VS Code**: Installed on system path (`code` command available)
-
----
-
-### Option A: Automated Evaluator Launchers (Windows CMD / Turnkey)
-
-We provide dedicated standalone `.bat` scripts tailored for evaluation on any Windows machine:
-First, clone the repository and open CMD inside the cloned folder.
-1. **Turnkey Launcher (Extension + TrueForge Server)**:
-   ```cmd
-   setup.bat
-   ```
-   *Auto-clones `pallets/flask` (v3.1.3), verifies/builds the extension, starts TrueForge with outbound network access allowed (`ALLOW_OUTBOUND=true`), opens the dashboard in browser (`http://localhost:8790`), and opens VS Code directly inside the `Flask Practice` workspace.*
-
-2. **Run TrueForge Harness Only (Outbound Network Allowed)**:
-   ```cmd
-   run-trueforge.bat
-   ```
-   *Starts the TrueForge agent server on port 8790 with outbound URL/network access explicitly permitted (`ALLOW_OUTBOUND=true`, `TRUEFORGE_ALLOW_OUTBOUND=true`) and opens `http://localhost:8790`.*
-
-3. **Run VS Code Extension Only**:
-   ```cmd
-   run-extension.bat
-   ```
-   *Ensures `Flask Practice` evaluation workspace exists and launches a fresh VS Code window directly into `Flask Practice` with the Pacior Code extension loaded.*
-
----
-
-### Option B: Step-by-Step Manual Setup
-
-If you prefer running each step manually:
-
-#### 1. Install Dependencies & Build Packages
-```bash
-# From repository root
-bun install
-bun run build:sdk
-```
-
-#### 2. Build the VS Code Extension & Webview
-```bash
-# Build Vite React Webview
-bun --cwd apps/vscode build:webview
-
-# Bundle the extension with esbuild
-bun --cwd apps/vscode esbuild.mjs --production
-```
-
-#### 3. Start TrueForge Agent Harness (With Outbound Access Allowed)
-TrueForge runs locally as an independent daemon on port `8790`. **Crucial**: Outbound network access must be enabled via `ALLOW_OUTBOUND=true`:
-
-**Linux / macOS (Bash / Zsh):**
-```bash
-NETWORK_POLICY_ENABLED=false ALLOW_OUTBOUND=true npx @truefoundry/trueforge
-```
-
-**Windows (Command Prompt / CMD):**
-```cmd
-set NETWORK_POLICY_ENABLED=false&& set ALLOW_OUTBOUND=true&& npx @truefoundry/trueforge
-```
-
-**Windows (PowerShell):**
-```powershell
-$env:NETWORK_POLICY_ENABLED="false"; $env:ALLOW_OUTBOUND="true"; npx @truefoundry/trueforge
-```
-*(Or simply double-click `run-trueforge.bat` on Windows!)*
-
-TrueForge web dashboard will open at **`http://localhost:8790`**.
-
-#### 4. Configure Your LLM Provider in TrueForge
-Open `http://localhost:8790` in your browser:
-- Navigate to **Settings** $\to$ **Models** / **Providers**.
-- Add your preferred provider (Google Gemini, OpenRouter, OpenAI, Anthropic, or local Ollama).
-- Enter your API key. (See [`models.config.example.yaml`](./models.config.example.yaml) and [`.env.example`](./.env.example)).
-
-#### 5. Launch VS Code with Pacior Code
-```bash
-code --extensionDevelopmentPath="apps/vscode" "path/to/your/workspace"
-```
-Click the **Pacior Code** icon in the VS Code Activity Bar (left sidebar) to open the chat panel.
-
----
-
-## 🏛️ Architecture on TrueForge
-
-```
-┌────────────────────────────────────────────────────────────────────────┐
-│                        VS Code IDE Host                                │
-│                                                                        │
-│   ┌───────────────────────┐             ┌───────────────────────────┐  │
-│   │   Pacior Chat UI      │             │  PostTaskDiffReviewBar    │  │
-│   │  (React 18 / Vite)    │             │  & In-Editor CodeLenses   │  │
-│   └───────────┬───────────┘             └─────────────▲─────────────┘  │
-│               │                                       │                │
-│   ┌───────────▼───────────────────────────────────────┴─────────────┐  │
-│   │                 TrueForgeSessionHost.ts                         │  │
-│   │    - Maps SdkSessionHost to TrueForge SSE Stream                │  │
-│   │    - Resilient Model Failover & Auto-Compaction                 │  │
-│   └───────────┬───────────────────────────────────────▲─────────────┘  │
-│               │ HTTP / SSE                            │                │
-│               │ (Port 8790)                           │                │
-└───────────────┼───────────────────────────────────────┼────────────────┘
-                │                                       │
-┌───────────────▼───────────────────────────────────────┼────────────────┐
-│               TrueForge Agent Harness Runtime         │                │
-│                                                       │                │
-│   ┌──────────────────────────────────────────────┐    │                │
-│   │  Agent Execution Loop (agent.pacior.yaml)    │    │                │
-│   │  - Iteration Limit: 25                       │    │                │
-│   │  - Auto-Compaction: 18,000 tokens            │    │                │
-│   │  - Outbound URLs: ALLOWED                    │    │                │
-│   │  - Dynamic Fallback Routing                  │    │                │
-│   └──────────────────────┬───────────────────────┘    │                │
-│                          │ Tool Call (Streamable HTTP)│                │
-└──────────────────────────┼────────────────────────────┼────────────────┘
-                           │                            │
-┌──────────────────────────▼────────────────────────────┴────────────────┐
-│                     WorkspaceMcpServer.ts                              │
-│   Hosted locally inside the extension process over 127.0.0.1:           │
-│   - read_files      (Reads slices with rate-pacing)                    │
-│   - editor          (Applies atomic surgical search-and-replace)       │
-│   - write_to_file   (Full file rewrite with pre-edit snapshot)         │
-│   - run_commands    (Executes targeted test commands e.g. pytest)      │
-│   - list_files      (Repository directory discovery)                   │
-│   - search_files    (Regex search across project)                      │
-│   - assemble_context(PACIOR AST structural & IDF ranking)              │
-└────────────────────────────────────────────────────────────────────────┘
-```
-
-### What Replaced What from Upstream Cline:
-| Upstream Cline Component | Replaced By / Integrated With | Role & Reason |
+| Capability | Component | What It Does |
 | :--- | :--- | :--- |
-| `Cline.ts` native monolithic loop | `TrueForgeSessionHost.ts` | Delegates turn management, SSE streaming, and compaction to TrueForge. |
-| In-process filesystem & shell tools | `WorkspaceMcpServer.ts` | Exposes editor operations as standard streamable MCP tools. |
-| Modal per-edit diff approvals | `PaciorDiffReviewManager.ts` & `PostTaskDiffReviewBar.tsx` | Uninterrupted autonomous task execution; comprehensive post-task hunk review. |
-| Naive grep/file context | `PaciorContextEngine.ts` & `pacior_ast_analyzer.py` | AST structural dependency graph slicing and explainable context assembly. |
+| **TrueForge Native Agent Loop** | `TrueForgeSessionHost.ts` | Streams all model turns, SSE events, and tool approvals through TrueForge (`http://localhost:8790`). |
+| **Full Editor MCP Server** | `WorkspaceMcpServer.ts` | Exposes `read_files`, `editor`, `write_to_file`, `run_commands`, `list_files`, `search_files`, and `assemble_context` over `127.0.0.1`. |
+| **PACIOR AST Context Engine** | `PaciorContextEngine.ts` & `pacior_ast_analyzer.py` | Slices structural AST dependency graphs and ranks symbols with IDF lexical scoring within a strict token budget. |
+| **Automatic Context Compaction** | `agent.pacior.yaml` | Calibrated at `18,000` input tokens (`contextManagement.compaction`) to prevent prompt bloat (~200k–300k total tokens/task). |
+| **Dynamic Model Failover** | `shiftToNextAvailableModel()` | Detects `429` rate limits or provider failures, shifts seamlessly to the next configured model, and resumes without losing edits. |
+| **Post-Task Diff Review** | `PaciorDiffReviewManager.ts` & `PostTaskDiffReviewBar.tsx` | Provides non-blocking execution followed by in-editor hunk CodeLenses (`✓Accept \| ✕Reject`) and a chat review summary. |
 
 ---
 
-## ⚙️ Model Configuration & Zero Secrets Policy
+## Architecture
 
-### Zero Secrets Guarantee:
-This repository contains **NO API keys, passwords, or personal credentials**.
-All model access is routed through TrueForge via user-supplied credentials.
+```mermaid
+flowchart LR
+    subgraph IDE["VS Code IDE Host"]
+        UI["Pacior Chat UI (React 18 / Vite)"]
+        DIFF["PostTaskDiffReviewBar & CodeLenses"]
+        HOST["TrueForgeSessionHost.ts"]
+        MCP["WorkspaceMcpServer.ts (127.0.0.1)"]
+        UI --> HOST
+        HOST --> DIFF
+    end
 
-### How to Configure Models:
-1. **Via TrueForge Web UI (Easiest)**:
-   - Start TrueForge (`npx @truefoundry/trueforge`).
-   - Open `http://localhost:8790` and configure your API key under **Settings** $\to$ **Models**.
-2. **Via Environment Variables**:
-   - Copy `.env.example` to `.env`:
+    subgraph TF["TrueForge Agent Harness (Port 8790)"]
+        LOOP["Agent Loop (agent.pacior.yaml)\nCompaction @ 18k tokens | Iter Limit: 80"]
+        ROUTER["Dynamic Model Failover & Approvals"]
+        LOOP <--> ROUTER
+    end
+
+    HOST <-- "HTTP / SSE" --> LOOP
+    LOOP -- "Streamable HTTP MCP Tool Calls" --> MCP
+```
+
+### Key Architectural Replacements from Upstream Cline
+
+| Upstream Cline Component | Replaced / Integrated With | Role |
+| :--- | :--- | :--- |
+| `Cline.ts` monolithic loop | `TrueForgeSessionHost.ts` | Delegates turn streaming, session state, and compaction to TrueForge. |
+| In-process filesystem & shell tools | `WorkspaceMcpServer.ts` | Exposes workspace operations as standard Streamable HTTP MCP tools. |
+| Modal per-edit diff approvals | `PaciorDiffReviewManager.ts` & `PostTaskDiffReviewBar.tsx` | Enables uninterrupted autonomous execution with post-task hunk review. |
+| Naive grep/file context | `PaciorContextEngine.ts` & `pacior_ast_analyzer.py` | Provides AST structural dependency slicing and explainable context cards. |
+
+---
+
+## Quick Start
+
+### Prerequisites
+
+- **Node.js** `>= 22.0.0` ([nodejs.org](https://nodejs.org))
+- **Bun** `>= 1.2.0` ([bun.sh](https://bun.sh))
+- **Python** `>= 3.10` (for AST analysis & `pytest` verification)
+- **VS Code** installed with `code` available on `PATH`
+
+### Option A: Turnkey Windows Launchers
+
+```bash
+git clone https://github.com/HAFIZ-HAASHIM/Pacior-code.git
+cd Pacior-code
+```
+
+| Script | Purpose |
+| :--- | :--- |
+| `setup.bat` | Turnkey launcher: clones `pallets/flask` (`v3.1.3`), builds the extension, starts TrueForge (`ALLOW_OUTBOUND=true`), opens `http://localhost:8790`, and launches VS Code. |
+| `run-trueforge.bat` | Starts the TrueForge agent server on port `8790` with outbound network access enabled and opens the dashboard. |
+| `run-extension.bat` | Ensures the `Flask Practice` evaluation workspace exists and opens VS Code with the Pacior Code extension loaded. |
+
+### Option B: Step-by-Step Manual Setup (macOS / Linux / Windows)
+
+1. **Install dependencies and build the SDK:**
+   ```bash
+   bun install
+   bun run build:sdk
+   ```
+
+2. **Build the VS Code extension and React webview:**
+   ```bash
+   bun --cwd apps/vscode build:webview
+   bun --cwd apps/vscode esbuild.mjs --production
+   ```
+
+3. **Start the TrueForge Agent Harness** (outbound network access must be enabled):
+   - **Linux / macOS:**
      ```bash
-     cp .env.example .env
+     NETWORK_POLICY_ENABLED=false ALLOW_OUTBOUND=true npx @truefoundry/trueforge
      ```
-   - Set your keys:
-     ```env
-     GEMINI_API_KEY=your_key_here
-     OPENROUTER_API_KEY=your_key_here
-     OPENAI_API_KEY=your_key_here
+   - **Windows (PowerShell):**
+     ```powershell
+     $env:NETWORK_POLICY_ENABLED="false"; $env:ALLOW_OUTBOUND="true"; npx @truefoundry/trueforge
      ```
-3. **Example YAML Reference**:
-   - See [`models.config.example.yaml`](./models.config.example.yaml) for full schema and model specifications.
+   - **Windows (CMD):**
+     ```cmd
+     set NETWORK_POLICY_ENABLED=false&& set ALLOW_OUTBOUND=true&& npx @truefoundry/trueforge
+     ```
 
+4. **Configure your LLM provider** in the TrueForge dashboard at **`http://localhost:8790`** (**Settings → Models**).
+
+5. **Launch VS Code with the extension:**
+   ```bash
+   code --extensionDevelopmentPath="apps/vscode" "path/to/your/workspace"
+   ```
+   Click the **Pacior Code** icon in the VS Code Activity Bar to start coding.
 
 ---
 
-## 📊 Evaluation Scorecard
+## Model Configuration & Zero-Secrets Policy
 
-| Criterion | Requirement | Implementation & Claim |
+> **Zero Secrets Guarantee:** This repository contains **no hardcoded API keys, tokens, or credentials**. All model access is routed through TrueForge using user-supplied credentials.
+
+1. **TrueForge Web UI (Recommended):** Start TrueForge and add your provider key under **Settings → Models** at `http://localhost:8790`.
+2. **Environment Variables:** Copy the template and add your keys locally (`.env` is gitignored):
+   ```bash
+   cp .env.example .env
+   ```
+   ```env
+   GEMINI_API_KEY=your_gemini_api_key_here
+   OPENROUTER_API_KEY=your_openrouter_api_key_here
+   ANTHROPIC_API_KEY=your_anthropic_api_key_here
+   OPENAI_API_KEY=your_openai_api_key_here
+   ```
+3. **YAML Reference:** See [`models.config.example.yaml`](./models.config.example.yaml) and [`agent.pacior.yaml`](./agent.pacior.yaml) for full model routing and agent configuration schemas.
+
+---
+
+## Evaluation Scorecard
+
+| Criterion | Focus | Implementation Highlights |
 | :--- | :--- | :--- |
-| **Criterion A1 (Inline Edit)** | All model turns run through TrueForge with human-in-the-loop approvals. | `TrueForgeSessionHost.ts` executes every prompt turn on TrueForge (`http://localhost:8790`). `tool.approval_required` pauses execution for human approval when auto-approval is toggled OFF. |
-| **Criterion A2 (Agent Mode)** | Smart context selection with explainability within strict budget. | `PaciorContextEngine.ts` uses AST parsing and IDF ranking to assemble relevant slices within a 900-token budget. Displays an AST card in chat showing which files were selected and why. |
-| **Criterion A3 (Streaming and Cancellation)** | Automatic context compaction to keep prompt size lean. | Configured via `contextManagement.compaction` in `agent.pacior.yaml` triggered at 18,000 tokens. Emits a blue compaction card and restricts task token usage to ~200k–300k. |
-| **Criterion B1 (Context Assembly)** | Resilient error recovery and dynamic model switching. | `shiftToNextAvailableModel()` seamlessly shifts across configured models upon 429 or provider errors without restarting from scratch or duplicating UI cards. |
-| **Criterion B2 (Diff Safety)** | Review changes after task completion. | `PaciorDiffReviewManager.ts` provides post-task in-editor hunk CodeLenses (`✓Accept \| ✕Reject`) and a chat footer review summary with per-row and accept-all controls. |
-| **Criterion B3 (Resillience)** | Seamless execution across network/rate hiccups. | Paced MCP tool executions (1,200ms delay) eliminate rapid RPM spikes; continuation protocol guarantees zero loss of completed edits. |
-| **Criterion B4 (TrueForge Integration Depth)** | Sessions run on the local TrueForge daemon with nine MCP tools,human-approved calls, deferred loading and visible compaction. |
-| **Criterion C1 (Video - 03:56)** | https://youtu.be/08m6h5bHbS0?is=rmNmpkpnni00zo_e |
-| **Criterion C2 (Write Up PDF 3 Pages)** | https://drive.google.com/file/d/1TPpWoX0aznPkzo8twnTXxYzeMkeFqbFo/view?usp=sharing |
+| **A1** | Inline Edit & Human-in-the-Loop | All model turns run on TrueForge (`http://localhost:8790`); `tool.approval_required` pauses for approval when auto-approval is OFF. |
+| **A2** | Explainable Agent Context | `PaciorContextEngine.ts` uses AST parsing & IDF ranking within a 900-token budget and renders an explainability card in chat. |
+| **A3** | Streaming & Auto-Compaction | `contextManagement.compaction` in `agent.pacior.yaml` triggers at `18,000` tokens, keeping tasks lean (~200k–300k tokens). |
+| **B1** | Context Assembly & Recovery | `shiftToNextAvailableModel()` switches models seamlessly on `429` or provider errors without restarting or duplicating UI cards. |
+| **B2** | Post-Task Diff Safety | `PaciorDiffReviewManager.ts` renders in-editor hunk CodeLenses (`✓Accept \| ✕Reject`) plus a summary review footer. |
+| **B3** | Rate-Limit Resilience | Paced MCP tool calls (`1,200ms` delay) prevent RPM spikes while preserving all workspace edits across retries. |
+| **B4** | TrueForge Integration Depth | Runs natively on the local TrueForge daemon with MCP tools, human-approved calls, deferred loading, and visible compaction. |
+| **C1** | Demo Video (`03:56`) | [Watch Demo on YouTube](https://youtu.be/08m6h5bHbS0?is=rmNmpkpnni00zo_e) |
+| **C2** | Technical Write-Up (3 Pages) | [View Write-Up PDF](https://drive.google.com/file/d/1TPpWoX0aznPkzo8twnTXxYzeMkeFqbFo/view?usp=sharing) · [`TrueForge_Pacior_Project_Documentation.pdf`](./TrueForge_Pacior_Project_Documentation.pdf) |
 
 ---
-## 👥 Team — Hackuna Matata
 
-| Member | Email | GitHub Handle |
+## Fork Attribution
+
+Pacior Code is built as an open-source integration on top of **Cline**:
+
+- **Upstream Repository:** [`cline/cline`](https://github.com/cline/cline)
+- **Base Upstream Commit:** `5413dc180c10700ce2e26547ab75991360dd0486`
+- **Active Working Branch:** `feat/trueforge-integration`
+- **License:** Apache 2.0 (preserved in [`LICENSE`](./LICENSE))
+
+---
+
+## Team
+
+**Team Hackuna Matata**
+
+| Member | Email | GitHub |
 | :--- | :--- | :--- |
 | **Muhammad Haashim** | `haashimmuhammad7@gmail.com` | [@HAFIZ-HAASHIM](https://github.com/HAFIZ-HAASHIM) |
 | **Mohammed Rifaz** | `mohammedrifaz0192@gmail.com` | [@MuhammedRifaz](https://github.com/MuhammedRifaz) |
@@ -248,6 +202,13 @@ All model access is routed through TrueForge via user-supplied credentials.
 
 ---
 
-## 📄 License
+## Additional Documentation
 
-This project is licensed under the **Apache License 2.0** — see the [`LICENSE`](./LICENSE) file for details. Preserved from upstream Cline per open-source requirements.
+- [`CHANGELOG.md`](./CHANGELOG.md) — Release history and integration milestones
+- [`CONTRIBUTING.md`](./CONTRIBUTING.md) — Contribution guidelines
+- [`SECURITY.md`](./SECURITY.md) — Security reporting policy
+- [`TRUEFORGE_COMPLETE_DATA_DOSSIER.md`](./TRUEFORGE_COMPLETE_DATA_DOSSIER.md) — Detailed engineering dossier
+
+## License
+
+Licensed under the **Apache License 2.0**. See [`LICENSE`](./LICENSE) for the full text.
